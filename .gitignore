@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# 报告输出
+*.json.bak
+self_test.json
+probe_report.json
+
+# 临时文件
+*.tmp
+*.log
+build/
+
+# 游戏文件（绝不提交）
+*.rpf
+*.xvd
+*.ttpf
+game_scarlett_master.exe
