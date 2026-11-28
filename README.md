@@ -126,6 +126,48 @@ VIEW_LIMIT != 1000000 → 走降级路径   → draws 7    → 28 FPS（但画�
 
 ---
 
+## Plan A: the configuration to use on an 8 GB card
+
+Measured 2026-11-28, i7-14700KF / RTX 5060 Ti 8 GB / 16 GB DDR4-2666,
+Series S + DLSS quality + 30 fps cap. Environment variables only, no
+patched binary.
+
+| Configuration | avg fps | median frame | worst frame | stability |
+| --- | --- | --- | --- | --- |
+| Stock defaults | 18.3 | 69 ms | 2590 ms | stopped at 10m20s |
+| **Plan A** | **20.8** | **56 ms** | **635 ms** | **299 s, no stop** |
+
+The median frame drops 19 %, the worst 76 %, and the run no longer ends.
+Double click `launchers/启动_方案A.bat`; the 53 switches are in
+`config/planA.json` and the reasoning in `docs/PLAN-A.md`.
+
+### What was actually wrong
+
+The crash log of the run that ended named it:
+
+```
+Streaming Requests: 264
+TileHeap: used (3878Mb) - total (3977Mb)
+Current SRL State: Prestream
+```
+
+99 MB of the tile heap free, 264 streaming requests queued, still
+prestreaming. The card was out of room, so textures could not reach it.
+
+And the frame line showed where the time went:
+
+```
+13.8 fps, 72.5 ms/frame (53.9 preparing: copies 26.2 ms 40.7 MB;
+0.0 on the GPU; 14.4 copying back 1.0 MB), 3375 draws/frame,
+dropped 398 without a host pipe
+```
+
+**0.0 ms on the GPU against 53.9 ms preparing.** The card waits for the
+CPU; it is not the bottleneck. About 400 draws a frame are also thrown
+away for want of a host pipeline.
+
+---
+
 ## 实测优化结果（2026-11-28）
 
 ### 从 2-3 FPS 到 18.3 FPS
