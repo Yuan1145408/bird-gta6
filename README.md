@@ -126,6 +126,106 @@ VIEW_LIMIT != 1000000 → 走降级路径   → draws 7    → 28 FPS（但画�
 
 ---
 
+## 实测优化结果（2026-11-28）
+
+### 从 2-3 FPS 到 18.3 FPS
+
+| 配置 | 帧时间 | FPS |
+|---|---|---|
+| 官方默认 | 350-500 ms | **2-3** |
+| strong 档（50 个环境变量） | 平均 219 ms / 中位 70 ms | **18.3**（最高 26.1） |
+
+5 分钟连续采样的分阶段数据：
+
+```
+ 0-60s    FPS 20.3   ms  61   draws 2470
+ 60-120s  FPS 26.1   ms  46   draws  542
+ 120-180s FPS 11.8   ms 241   draws 3525
+ 180-240s FPS 16.4   ms 514   draws 1721
+ 240-300s FPS 15.0   ms 261   draws 3092
+```
+
+**提升约 6-7 倍，但仍不稳定。**
+
+### strong 档的关键参数
+
+```powershell
+# 源码里有 RTX 4090 实测：最长帧 525 -> 145 ms
+VICTORY_PASSES_HOT=1
+
+# 进场景前 20 帧每帧 1.6-2.2 秒在暂存纹理，给足预算
+VICTORY_TEXTURE_STAGE_MS=500
+VICTORY_TEXTURE_CATCHUP=1
+
+# 全部线程绑 P 核（i7-14700KF 有 8 个 P 核）
+VICTORY_FAST_CORES=3
+
+# 默认每帧等管线 500ms，砍到 8ms
+VICTORY_PIPELINE_WAIT_MS=8
+
+# 合并提交
+VICTORY_JOIN_PARTS=8
+VICTORY_JOIN_LISTS=48
+VICTORY_ASYNC_SUBMIT=1
+
+# 预读
+VICTORY_BUFFERS_AHEAD=16384
+VICTORY_RIPE_BLOCKS=24
+
+# 显存（文档验证）
+VICTORY_THIN=0
+VICTORY_CARD_ROOM_FOR_TARGETS_MB=1536
+VICTORY_SLOT_EVICT=1
+VICTORY_ALLOCATOR_TRIM=1
+VICTORY_BUDGET_PACK=1
+VICTORY_LEVELS_ON_DEMAND=1
+VICTORY_TEXTURE_BUDGET_MB=2048
+```
+
+完整 50 项见 `config/strong-profile.json`。
+
+### 仍然存在的问题
+
+```
+日志原文:
+WARN host view heap capped at 1000000;
+     views past it read a null slot
+     count=1245184
+```
+
+**游戏需要 1,245,184 个视图，但堆被硬性限制在 1,000,000，超出 245,184 个全部读空槽。**
+
+这就是 draws 在 7 和 5000 之间跳的原因：
+
+```
+draws 7     -> 28 FPS，但画面基本空白
+draws 5000  -> 完整画面，帧时间 70-500ms
+```
+
+### 尝试过的源码补丁（无效，已回退）
+
+**补丁 1：`fill_is_titles` 默认开启**
+
+```rust
+// crates/victory-gpu/src/host.rs:3248
+// 原本 VICTORY_FILL_TITLE 默认关闭
+// 补丁让它默认开启（mode 1：只对游戏自己写过的内存生效）
+```
+
+**结果：实测比原版略差，已回退。**
+
+**补丁 2：扩大 view heap 探测范围**
+
+```rust
+// crates/victory-gpu/src/descriptor/host.rs:1932
+// 在 PORTABLE_VIEWS(1,000,000) 和 UNCAPPED_VIEWS(2,097,152) 之间
+// 插入 1,900,000 / 1,700,000 / 1,600,000 / 1,400,000 / 1,200,000 五档探测
+```
+
+**结果：帧时间降到 70ms，但画质明显变差，已回退。**
+
+---
+
 ## 有效的方案
 
 ### 1. 系统层
