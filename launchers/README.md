@@ -1,35 +1,39 @@
 # Launchers
 
-One file per job.
+One file. Double click it and pick from the menu.
 
 ## GTA6 launcher (.bat)
 
-The only launcher. Double click it and pick a profile from the menu:
+| Choice | What it runs |
+| --- | --- |
+| 1 | project 13 at 2560x1440, AF 16, sharpen 0.3 |
+| 2 | project 13 at Series S 720p |
+| 3 | project 05 at 2560x1440 |
+| 4 | project 05 at Series S 720p, the 20.8 fps configuration |
 
-| Choice | Profile | Measured |
-| --- | --- | --- |
-| 1 | Plan A | 20.8 fps, 56 ms median, no crash in 299 s |
-| 2 | Strong | 18.3 fps, 69 ms median |
-| 3 | AllFix | 50 switches, upload pool and level trimming |
-| 4 | Plan B | 18.3 fps with the render-target reserve at 512 MiB |
-| 0 | Stock | no switches at all |
+Every entry runs:
 
-It runs: victory.exe play --series-s --dlss quality --fps 30
+```
+victory.exe play <game folder>\game_scarlett_master.exe --res ... --dlss quality --fps 30
+```
 
 In game, **F1** is the settings menu and **F3** the stats panel.
 
 ## launcher_paths.txt
 
-One line: the folder that holds victory.exe. The launcher reads it instead
-of keeping the path in the batch file, because the folder name contains
-characters that a batch line would split on.
+`PROJ_1` to `PROJ_4`, one folder each. The launcher reads them instead of keeping
+paths in the batch file, because the game folder's name would split a batch line.
 
-Change it if you move the game.
+## Which to pick
 
-## Notes
+- Frames matter more: **4**. That configuration measured 20.8 fps average,
+  56 ms median frame and no crash in 299 seconds.
+- Pixels matter more: **1**. It honours 2560x1440 and turns anisotropic filtering
+  and sharpening back on. See `docs/TWO-K-AND-PICTURE.md` for what the port
+  cannot do at that size on an 8 GB card.
 
-- NVIDIA Streamline is found beside the game; no environment variable needs
-  to be set by hand.
-- Profiles come from victory_env.json in the local install, which holds 38
-  measured sets. The four above are the ones worth choosing between.
-- Undo everything by closing the window: the switches live only in that process.
+## Restore
+
+Closing the window undoes every switch: they live only in that process.
+For the picture settings, copy `settings.xml.pristine` back over `settings.xml`
+in the project's `data\7952987A\storage\settings` folder.
