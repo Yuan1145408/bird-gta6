@@ -1,1 +1,4 @@
-D:\gta6\GTA6\GTA6 Xbox本体\GTA6.Xbox.v1.0.2.1-CYBERLEEK
+PROJ_1 D:\gta6\GTA6\移植启动器-11.27整合版\移植启动器-整合版\XDGAME\13-VIctory-NVIDIA-48ad785
+PROJ_2 D:\gta6\GTA6\移植启动器-11.27整合版\移植启动器-整合版\XDGAME\13-VIctory-NVIDIA-48ad785
+PROJ_3 D:\gta6\GTA6\移植启动器-11.27整合版\移植启动器-整合版\XDGAME\05-VI-BR-PORT-da55992
+PROJ_4 D:\gta6\GTA6\移植启动器-11.27整合版\移植启动器-整合版\XDGAME\05-VI-BR-PORT-da55992
